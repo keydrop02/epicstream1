@@ -12,9 +12,11 @@ export interface Match {
   id: string;
   title: string;
   category: string;
+  league?: string;
   date: number;
   poster?: string;
   popular?: boolean;
+  alwaysLive?: boolean;
   teams?: {
     home?: Team;
     away?: Team;

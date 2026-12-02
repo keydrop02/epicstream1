@@ -4,7 +4,7 @@ import { Carousel } from "@/components/carousel";
 import { MatchCard } from "@/components/match-card";
 import { SectionHeader } from "@/components/section-header";
 import { RailSkeleton, TextSkeleton } from "@/components/skeleton";
-import { categoryName } from "@/lib/format";
+import { categoryName, sortSports } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { useMatchesData } from "@/lib/use-matches-data";
 import type { Match } from "@/lib/types";
@@ -47,9 +47,11 @@ export default function HomePage() {
     );
   }
 
-  const byCategory = sports
+  const byCategory = sortSports(sports)
     .map((s) => ({ sport: s, matches: matches.filter((m) => m.category === s.id) }))
     .filter((group) => group.matches.length > 0);
+
+  const popularLive = live.filter((m) => !m.alwaysLive);
 
   return (
     <div className="mx-auto w-full max-w-screen-2xl px-3 py-8 sm:px-4 lg:px-6">
@@ -57,17 +59,11 @@ export default function HomePage() {
       <div className="space-y-5 pb-4">
         <section>
           <SectionHeader
-            title="Popular Live"
+            title="Live Now"
             href="/schedule"
-            badge={
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden />
-                Live
-              </span>
-            }
           />
-          {live.length > 0 ? (
-            <CardRail matches={live} live={live} />
+          {popularLive.length > 0 ? (
+            <CardRail matches={popularLive} live={live} />
           ) : (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No live matches right now.

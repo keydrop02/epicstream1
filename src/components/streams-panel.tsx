@@ -180,7 +180,14 @@ export function StreamsPanel({
     <div className="h-full w-full px-3 pt-2">
       <div className="relative flex h-full w-full justify-center overflow-x-hidden">
         <div className="mx-auto h-full w-full max-w-4xl overflow-y-clip">
-          <div className="py-3 text-center">
+          <div className="flex items-center py-2">
+            <Button variant="ghost" size="sm" onClick={goBack} className="-ml-2">
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </Button>
+          </div>
+
+          <div className="pb-3 text-center">
             <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
             {activeStream ? null : (
               <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -229,14 +236,6 @@ export function StreamsPanel({
               ) : null}
 
               <div id="available-streams" className="mt-4">
-                <div className="mb-4 flex items-center">
-                  <h2 className="text-base font-semibold">Available Streams</h2>
-                  <Button variant="ghost" size="sm" onClick={goBack} className="ml-auto">
-                    <ArrowLeft className="h-4 w-4" />
-                    Back
-                  </Button>
-                </div>
-
                 {groups.length === 0 ? (
                   <div className="rounded-xl border border-border bg-secondary/40 p-6 text-center text-sm text-muted-foreground">
                     No stream links are available yet. If there are no links or buttons, please wait
@@ -246,6 +245,7 @@ export function StreamsPanel({
                   <SourceList
                     groups={groups}
                     heading={null}
+                    groupLabel="Available Streams"
                     activeStream={activeStream}
                     onSelect={selectStream}
                   />

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Orbitron } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { NavTracker } from "@/components/nav-tracker";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -14,10 +14,10 @@ const inter = localFont({
   weight: "100 900",
 });
 
-const orbitron = Orbitron({
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: "variable",
-  variable: "--font-orbitron",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${orbitron.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <NavTracker />
         <div className="flex min-h-screen flex-col">

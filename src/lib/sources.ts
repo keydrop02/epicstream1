@@ -1,6 +1,7 @@
 import type { SourceInfo } from "./types";
 
 export const SOURCE_INFO: Record<string, SourceInfo> = {
+  ppv: { source: "ppv", label: "PPV" },
   admin: { source: "admin", label: "Admin" },
   alpha: { source: "alpha", label: "Alpha" },
   bravo: { source: "bravo", label: "Bravo" },

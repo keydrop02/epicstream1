@@ -11,12 +11,14 @@ export type { StreamGroup };
 export function SourceList({
   groups,
   heading = "Available Sources",
+  groupLabel,
   activeStream,
   onSelect,
   isAdded,
 }: {
   groups: StreamGroup[];
   heading?: string | null;
+  groupLabel?: string;
   activeStream?: Stream | null;
   onSelect?: (stream: Stream) => void;
   isAdded?: (stream: Stream) => boolean;
@@ -34,7 +36,9 @@ export function SourceList({
             )}
           >
             <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-3.5 py-2.5">
-              <h3 className="text-sm font-semibold text-foreground">{sourceLabel(g.source)}</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                {groupLabel ?? sourceLabel(g.source)}
+              </h3>
               <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 {g.streams.length} {g.streams.length === 1 ? "stream" : "streams"}
               </span>

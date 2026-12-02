@@ -1,4 +1,4 @@
-import { proxyJson } from "@/lib/proxy";
+import { cacheControl, getAllMatches, getAllMatchesStrict, getLiveMatches } from "@/lib/api";
 import { rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,22 @@ export async function GET(
     return Response.json({ error: "invalid_path" }, { status: 400 });
   }
 
-  const suffix =
-    segments.length > 0 ? `/${segments.map(encodeURIComponent).join("/")}` : "";
-  return proxyJson(`/api/matches${suffix}`);
+  const key = segments[0] ?? "all";
+  try {
+    if (key === "all") {
+      const matches = await getAllMatchesStrict();
+      return Response.json(matches, { headers: { "cache-control": cacheControl() } });
+    }
+    if (key === "live") {
+      const matches = await getLiveMatches();
+      return Response.json(matches, { headers: { "cache-control": cacheControl() } });
+    }
+
+    const matches = await getAllMatches();
+    return Response.json(matches.filter((m) => m.category === key), {
+      headers: { "cache-control": cacheControl() },
+    });
+  } catch {
+    return Response.json({ error: "upstream_unavailable" }, { status: 502 });
+  }
 }

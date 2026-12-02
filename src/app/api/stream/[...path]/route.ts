@@ -1,4 +1,4 @@
-import { proxyJson } from "@/lib/proxy";
+import { cacheControl, getMatchStreams } from "@/lib/api";
 import { rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +14,11 @@ export async function GET(
   }
 
   const { path } = await params;
-  if (!path.every((s) => SAFE_SEGMENT.test(s))) {
+  if (path.length < 2 || !path.every((s) => SAFE_SEGMENT.test(s))) {
     return Response.json({ error: "invalid_path" }, { status: 400 });
   }
 
-  return proxyJson(`/api/stream/${path.map(encodeURIComponent).join("/")}`);
+  const [source, ...idParts] = path;
+  const streams = await getMatchStreams(source, idParts.join("/"));
+  return Response.json(streams, { headers: { "cache-control": cacheControl() } });
 }

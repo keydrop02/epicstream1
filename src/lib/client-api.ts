@@ -80,8 +80,13 @@ export function groupStreamsBySource(streams: Stream[]): StreamGroup[] {
 export async function getStreamsForMatchClient(match: Match): Promise<StreamGroup[]> {
   const lists = await Promise.all(
     match.sources.map(async (s) => {
+      const idPath = s.id
+        .split("/")
+        .filter(Boolean)
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
       const streams = await fetchJson<Stream[]>(
-        `/api/stream/${encodeURIComponent(s.source)}/${encodeURIComponent(s.id)}`,
+        `/api/stream/${encodeURIComponent(s.source)}/${idPath}`,
         TTL.streams,
       );
       return streams ?? [];

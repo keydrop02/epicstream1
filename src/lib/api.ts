@@ -1,9 +1,27 @@
 import { cache } from "react";
+import { isLive } from "./format";
+import {
+  mapPpvMatches,
+  mapPpvSports,
+  mapPpvStreams,
+  type PpvCategory,
+  type PpvStreamDetailResponse,
+  type PpvStreamsResponse,
+} from "./ppv";
 import type { Match, Sport, Stream } from "./types";
 
-export const API_BASE = (process.env.STREAMED_API ?? "https://streamed.pk").replace(/\/$/, "");
+// PPV upstream origin. Endpoints are requested under /api (e.g. https://api.ppv.st/api/streams).
+// Accepts either the origin or the full API root (https://api.ppv.st/api).
+const configuredApiBase = process.env.STREAMED_API ?? "https://api.ppv.st/api";
+export const API_BASE = configuredApiBase.replace(/\/+$/, "").replace(/\/api$/, "");
 
-const REVALIDATE = Number(process.env.STREAMED_REVALIDATE ?? 30);
+const PPV_SOURCE = "ppv";
+
+export const REVALIDATE = Math.max(1, Number(process.env.STREAMED_REVALIDATE ?? 30) || 30);
+
+export function cacheControl(seconds = REVALIDATE): string {
+  return `public, s-maxage=${seconds}, stale-while-revalidate=${seconds * 2}`;
+}
 
 export class UpstreamError extends Error {
   constructor(message = "upstream unavailable") {
@@ -43,30 +61,45 @@ async function getJson<T>(path: string, attempts = 4, timeoutMs = 15000): Promis
   }
 }
 
+const getPpvCategories = cache(async (): Promise<PpvCategory[] | null> => {
+  const data = await getJson<PpvStreamsResponse>("/api/streams", 3, 12000);
+  if (!data || data.success === false || !Array.isArray(data.streams)) return null;
+  return data.streams;
+});
+
 export const getSports = cache(async (): Promise<Sport[]> => {
-  return (await getJson<Sport[]>("/api/sports", 1, 6000)) ?? [];
+  const categories = await getPpvCategories();
+  return categories ? mapPpvSports(categories) : [];
 });
 
 export const getAllMatches = cache(async (): Promise<Match[]> => {
-  return (await getJson<Match[]>("/api/matches/all")) ?? [];
+  const categories = await getPpvCategories();
+  return categories ? mapPpvMatches(categories) : [];
 });
 
 export const getAllMatchesStrict = cache(async (): Promise<Match[]> => {
-  const matches = await getJson<Match[]>("/api/matches/all");
-  if (matches === null) throw new UpstreamError();
-  return matches;
+  const categories = await getPpvCategories();
+  if (categories === null) throw new UpstreamError();
+  return mapPpvMatches(categories);
 });
 
 export const getLiveMatches = cache(async (): Promise<Match[]> => {
-  return (await getJson<Match[]>("/api/matches/live")) ?? [];
+  const matches = await getAllMatchesStrict();
+  return matches.filter((m) => m.alwaysLive || isLive(m.date));
 });
 
 export const getMatchStreams = cache(async (source: string, id: string): Promise<Stream[]> => {
-  return (
-    (await getJson<Stream[]>(
-      `/api/stream/${encodeURIComponent(source)}/${encodeURIComponent(id)}`,
-    )) ?? []
-  );
+  if (source !== PPV_SOURCE) return [];
+  const path = id
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  if (!path) return [];
+
+  const detail = await getJson<PpvStreamDetailResponse>(`/api/streams/${path}`, 2, 12000);
+  if (!detail || detail.success === false || !detail.data) return [];
+  return mapPpvStreams(detail.data);
 });
 
 export const getMatchById = cache(async (id: string): Promise<Match | null> => {

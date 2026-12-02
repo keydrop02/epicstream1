@@ -2,6 +2,8 @@ export const CATEGORY_NAMES: Record<string, string> = {
   basketball: "Basketball",
   football: "Football",
   "american-football": "American Football",
+  "australian-football": "Australian Football",
+  "ice-hockey": "Ice Hockey",
   hockey: "Hockey",
   baseball: "Baseball",
   "motor-sports": "Motor Sports",
@@ -13,8 +15,44 @@ export const CATEGORY_NAMES: Record<string, string> = {
   afl: "AFL",
   darts: "Darts",
   cricket: "Cricket",
+  wrestling: "Wrestling",
+  miscellaneous: "Miscellaneous",
+  "24-7-streams": "24/7 Streams",
   other: "Other",
 };
+
+export const SPORT_ORDER = [
+  "football",
+  "basketball",
+  "american-football",
+  "cricket",
+  "motor-sports",
+  "fight",
+  "tennis",
+  "wrestling",
+  "ice-hockey",
+  "hockey",
+  "golf",
+  "rugby",
+  "australian-football",
+  "afl",
+  "darts",
+] as const;
+
+const SPORT_ORDER_INDEX = new Map<string, number>(SPORT_ORDER.map((id, i) => [id, i]));
+
+export function sportOrderIndex(id: string): number {
+  return SPORT_ORDER_INDEX.get(id) ?? Number.MAX_SAFE_INTEGER;
+}
+
+export function sortSports<T extends { id: string }>(sports: T[]): T[] {
+  return [...sports].sort((a, b) => {
+    const ai = sportOrderIndex(a.id);
+    const bi = sportOrderIndex(b.id);
+    if (ai !== bi) return ai - bi;
+    return a.id.localeCompare(b.id);
+  });
+}
 
 export function categoryName(id: string): string {
   return CATEGORY_NAMES[id] ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

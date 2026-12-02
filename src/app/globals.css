@@ -15,7 +15,7 @@
   --popover: #17171a;
   --popover-foreground: #f4f4f5;
 
-  --primary: #ef4444;
+  --primary: #0064fb;
   --primary-foreground: #ffffff;
 
   --secondary: #1b1b1f;
@@ -62,7 +62,7 @@
   --color-ring: var(--ring);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);

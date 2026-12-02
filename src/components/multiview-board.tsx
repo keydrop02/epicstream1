@@ -195,7 +195,7 @@ function AddStreamModal({
       );
     }
     if (sport) return matches.filter((m) => m.category === sport);
-    return live;
+    return live.filter((m) => !m.alwaysLive);
   }, [matches, live, q, searching, sport]);
 
   const heading = searching ? "Search Results" : sport ? categoryName(sport) : null;
@@ -286,7 +286,7 @@ function AddStreamModal({
             {heading ? (
               <h3 className="mb-3 text-lg font-semibold">{heading}</h3>
             ) : (
-              <h3 className="mb-3 text-lg font-semibold">Popular Live</h3>
+              <h3 className="mb-3 text-lg font-semibold">Live Now</h3>
             )}
 
             <div className="space-y-2">

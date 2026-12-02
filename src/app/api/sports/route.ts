@@ -1,7 +1,10 @@
-import { proxyJson } from "@/lib/proxy";
+import { cacheControl, getSports } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return proxyJson("/api/sports");
+export async function GET() {
+  const sports = await getSports();
+  return Response.json(sports, {
+    headers: { "cache-control": cacheControl() },
+  });
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
+import { CardTime } from "@/components/card-countdown";
 import { getAllMatchesClient } from "@/lib/client-api";
 import { ListItemSkeleton } from "@/components/skeleton";
 import { categoryName, isLive, matchSlug, posterUrl } from "@/lib/format";
@@ -59,8 +60,22 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return matches.slice(0, 12);
-    return matches.filter((m) => m.title.toLowerCase().includes(q)).slice(0, 30);
+    const filtered = q
+      ? matches.filter((m) => m.title.toLowerCase().includes(q))
+      : matches;
+
+    const sorted = [...filtered].sort((a, b) => {
+      const aAlways = a.alwaysLive ? 1 : 0;
+      const bAlways = b.alwaysLive ? 1 : 0;
+      if (aAlways !== bAlways) return aAlways - bAlways;
+
+      const aLive = isLive(a.date) ? 1 : 0;
+      const bLive = isLive(b.date) ? 1 : 0;
+      if (aLive !== bLive) return bLive - aLive;
+      return a.date - b.date;
+    });
+
+    return sorted.slice(0, q ? 30 : 12);
   }, [matches, query]);
 
   return (
@@ -121,19 +136,30 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
                 className="h-11 w-[4.5rem] rounded-md object-cover"
               />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-sm">
-                  <span className="min-w-0 truncate text-sm font-semibold">{m.title}</span>
-                  {isLive(m.date) ? (
-                    <span className="inline-flex shrink-0 items-center gap-[0.4em] rounded-md bg-primary px-[0.6em] py-[0.15em] text-[0.7em] font-bold uppercase tracking-wider text-primary-foreground">
-                      <span className="h-[0.4em] w-[0.4em] animate-pulse rounded-full bg-white" aria-hidden />
-                      Live
-                    </span>
-                  ) : null}
-                </span>
+                <span className="block truncate text-sm font-semibold">{m.title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
                   {categoryName(m.category)}
                 </span>
               </span>
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                {m.alwaysLive ? null : (
+                  <CardTime
+                    to={m.date}
+                    className="inline-flex h-5 min-w-[4.5rem] items-center justify-center rounded-full border border-white/10 bg-background/45 px-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-white/85"
+                    countdownClassName="inline-flex h-5 min-w-[4.5rem] items-center justify-center rounded-full border border-white/10 bg-background/45 px-1.5 text-center font-mono text-[10px] font-bold leading-none tracking-wider text-white"
+                  />
+                )}
+                {m.alwaysLive ? (
+                  <span className="inline-flex shrink-0 items-center rounded-md bg-amber-400 px-[0.6em] py-[0.15em] text-[0.7em] font-bold uppercase tracking-wider text-amber-950">
+                    24/7
+                  </span>
+                ) : isLive(m.date) ? (
+                  <span className="inline-flex shrink-0 items-center gap-[0.4em] rounded-md bg-red-500 px-[0.6em] py-[0.15em] text-[0.7em] font-bold uppercase tracking-wider text-white">
+                    <span className="h-[0.4em] w-[0.4em] animate-pulse rounded-full bg-white" aria-hidden />
+                    Live
+                  </span>
+                ) : null}
+              </div>
             </Link>
           ))}
         </div>

@@ -12,5 +12,5 @@
     "enabled": true
   }
   // Runtime env vars can be added here, e.g.:
-  // "vars": { "STREAMED_API": "https://streamed.pk", "STREAMED_REVALIDATE": "30" }
+  // "vars": { "STREAMED_API": "https://api.ppv.st/api", "STREAMED_REVALIDATE": "30" }
 }
